@@ -1,7 +1,7 @@
 {
   "name": "Mat- och inköpsplanerare",
   "short_name": "Receptbok",
-  "start_url": "./MAT-%20OCH%20INK%C3%96PSPLANERARE%20V3.3.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fbf9f4",
