@@ -43,8 +43,8 @@ dialog{max-width:640px;width:94%;max-height:88vh;border:1px solid var(--bd);bord
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ac);color:#fff;padding:11px 18px;border-radius:999px;max-width:92%;z-index:30;display:none;font-size:14px;box-shadow:0 10px 30px -10px #0006}
 details{border-top:1px solid var(--bd);padding:8px 0}summary{cursor:pointer;font-weight:500}
 @media(max-width:720px){
- h1{font-size:21px;padding-top:11px}nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(255,253,249,.98);border-top:1px solid var(--bd);padding:2px 2px calc(2px + env(safe-area-inset-bottom));gap:0;justify-content:space-around}
- nav button{flex:1;padding:12px 0 10px;font-size:10.5px;letter-spacing:.1em;border-bottom:0;border-top:2px solid transparent}nav button.on{border-top-color:var(--gold)}
+ h1{font-size:21px;padding-top:11px}nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(255,253,249,.98);border-top:1px solid var(--bd);padding:2px 2px calc(2px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around}
+ nav button{flex:1 1 0;min-width:0;padding:12px 2px 10px;font-size:clamp(8px,2.15vw,10.5px);letter-spacing:0;border-bottom:0;border-top:2px solid transparent}nav button.on{border-top-color:var(--gold)}
  main{padding:12px 10px 96px}#toast{bottom:84px}.card{padding:14px;border-radius:14px}
  #bas table,#reg table{display:block}#bas tr:first-child,#reg tr:first-child{display:none}
  #bas tr,#reg tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 0;border-top:1px solid var(--bd)}#bas td,#reg td{border:0;padding:0}#bas td:first-child,#reg td:first-child{grid-column:1/-1;font:600 18px var(--serif);color:var(--ac)}
@@ -120,7 +120,7 @@ details{border-top:1px solid var(--bd);padding:8px 0}summary{cursor:pointer;font
 
 </head>
 <body>
-<header><h1>MAT- OCH INKÖPSPLANERARE</h1><button class="b" id="inst" hidden>Installera</button>
+<header><h1>MAT- OCH INKÖPSPLANERARE</h1>
 <nav id="nav"><button data-t="menu">Meny</button><button data-t="recept">Recept</button><button data-t="lista">Inköp</button><button data-t="bas">Basvaror</button><button data-t="reg">Varuregister</button><button data-t="guide">Guide</button></nav></header>
 <main>
 <section id="menu"></section><section id="recept"></section><section id="lista"></section><section id="bas"></section><section id="reg"></section><section id="guide"></section>
@@ -362,18 +362,19 @@ function fl(){const q=C.lc($('#q').value),p=$('#pf').value,t=$('#tf').value;
  $('#rc').textContent=L.length+' av '+R.length+' recept';$('#rl').innerHTML=L.map(([r,i])=>`<button class="rc" data-r="${i}"><b>${esc(r.name)}</b><br><span class="mu">${esc(r.land)} · ${esc(r.protein)}</span> ${r.fri?'<span class="tag">Fredag</span>':''}${r.dessert?'<span class="tag">Dessert</span>':''}</button>`).join('')}
 // ---- inköpslista
 function mkList(){const ids=[];S.menu.forEach(w=>{w.days.forEach(d=>ids.push(d));if(w.handla)ids.push(w.dessert)});
- const L=C.buildList(ids,S.reg,S.bas);S.list=L;save();show('lista');
+ const L=C.buildList(ids,S.reg,S.bas);S.list=L;S.phoneDone={};save();show('lista');
  toast(L.added.length?'Ny vara behöver kategoriseras: '+L.added.join(', ')+'. Fyll i kategori, enhet och pris i Varuregister.':'Inköpslistan är klar! Ingredienserna har summerats.')}
 
+let inkopTab='summary';
 function rLista(){const el=$('#lista'),L=S.list;if(!L){el.innerHTML=`<div class="card">Ingen inköpslista än.<br><br><button class="b" data-a="mk">Skapa inköpslista från meny och basvaror</button></div>`;return}
- let h=`<div class="card noprint"><div class="bar"><button class="b" data-a="mk">Skapa om listan</button><button class="b s" data-a="ex">Exportera .txt</button><button class="b s" data-a="print">Skriv ut</button></div>
- <label class="mu"><input type="checkbox" id="rev" checked> Omvänd ordning (rätt ordning när du klistrar in i Microsoft To Do)</label><br><label class="mu"><input type="checkbox" id="clr"> Rensa antal i Basvaror efter export</label></div>
- <div class="card print-columns"><h3 class="print-hide-intro">Sammanställd inköpslista</h3><div class="mu print-hide-intro">Bocka i <b>Finns hemma</b> för sådant du redan har.</div>`;
- let cur='';L.items.forEach((t,i)=>{if(t.k!==cur){cur=t.k;h+=`<div class="cat"><span class="cat-home">Finns hemma</span><span class="cat-name">${esc(cur.toUpperCase())}</span></div>`}
-  h+=`<div class="li ${t.c?'dn':''}"><input type="checkbox" data-c="${i}" ${t.c?'checked':''}><span>${esc(t.n)} ${t.t==='B'?'<span class="tag">basvara</span>':''}</span><span class="q">${esc(t.q)}</span></div>`});
- h+=`</div><div class="card per-recept"><h3>Ingredienser per recept</h3>${L.per.map(p=>`<details><summary>${esc(p.name)}</summary>${p.lines.map(l=>`<div>${esc(l)}</div>`).join('')}</details>`).join('')}</div>`;el.innerHTML=h}
-$('#lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='mk')mkList();if(b.dataset.a==='print')print();if(b.dataset.a==='ex')doExport()};
-$('#lista').onchange=e=>{const t=e.target;if(t.dataset.c===undefined)return;S.list.items[+t.dataset.c].c=t.checked;t.closest('.li').classList.toggle('dn',t.checked);save()};
+ let h=`<div class="card noprint"><div class="bar"><button class="b" data-a="mk">Skapa om listan</button><button class="b s" data-a="ex">Exportera .txt</button><button class="b s" data-a="print">Skriv ut</button><button class="b s" data-a="phone">${inkopTab==='phone'?'Sammanställd inköpslista':'Inköpslista för telefonapplikation'}</button></div>
+ <div id="exportOptions" ${inkopTab==='phone'?'hidden':''}><label class="mu"><input type="checkbox" id="rev" checked> Omvänd ordning (rätt ordning när du klistrar in i Microsoft To Do)</label><br><label class="mu"><input type="checkbox" id="clr"> Rensa antal i Basvaror efter export</label></div></div>
+ <div class="card print-columns"><h3 class="print-hide-intro">${inkopTab==='phone'?'Inköpslista för telefonapplikation':'Sammanställd inköpslista'}</h3><div class="mu print-hide-intro">${inkopTab==='phone'?'Bocka i Klar när varan ligger i vagnen. Varor markerade Finns hemma visas inte här.':'Bocka i Finns hemma för sådant du redan har.'}</div>`;
+ let cur='';L.items.forEach((t,i)=>{if(inkopTab==='phone'&&t.c)return;if(t.k!==cur){cur=t.k;h+=`<div class="cat"><span class="cat-home">${inkopTab==='phone'?'Klar':'Finns hemma'}</span><span class="cat-name">${esc(cur.toUpperCase())}</span></div>`}
+  h+=`<div class="li ${inkopTab==='phone'?(S.phoneDone?.[i]?'dn':''):(t.c?'dn':'')}"><input type="checkbox" ${inkopTab==='phone'?'data-done':'data-c'}="${i}" ${inkopTab==='phone'?(S.phoneDone?.[i]?'checked':''):(t.c?'checked':'')}><span>${esc(t.n)} ${t.t==='B'?'<span class="tag">basvara</span>':''}</span><span class="q">${esc(t.q)}</span></div>`});
+ h+=`</div>${inkopTab==='phone'?'':`<div class="card per-recept"><h3>Ingredienser per recept</h3>${L.per.map(p=>`<details><summary>${esc(p.name)}</summary>${p.lines.map(l=>`<div>${esc(l)}</div>`).join('')}</details>`).join('')}</div>`}`;el.innerHTML=h}
+$('#lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='mk')mkList();if(b.dataset.a==='print')print();if(b.dataset.a==='ex')doExport();if(b.dataset.a==='phone'){inkopTab=inkopTab==='phone'?'summary':'phone';rLista()}};
+$('#lista').onchange=e=>{const t=e.target;if(t.dataset.done!==undefined){S.phoneDone??={};S.phoneDone[+t.dataset.done]=t.checked;t.closest('.li').classList.toggle('dn',t.checked);save();return}if(t.dataset.c===undefined)return;S.list.items[+t.dataset.c].c=t.checked;save();rLista()};
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function doExport(){const r=C.exportText(S.list,$('#rev').checked);if(!r.n)return toast('Inga varor hittades.');dl('Matinkop.txt','\ufeff'+r.text);
  if($('#clr').checked){S.bas.forEach(b=>b.a='');save()}toast(r.n+' varor har exporterats! Filen är klar att klistra in i To Do.')}
@@ -433,8 +434,6 @@ $('#guide').onchange=e=>{if(e.target.id!=='imp')return;const f=e.target.files[0]
  try{appStorage.setItem('receptbok-master-data',JSON.stringify(o.data));appStorage.setItem(K,JSON.stringify(o.state));location.reload()}
  catch(err){try{if(oldD===null)appStorage.removeItem('receptbok-master-data');else appStorage.setItem('receptbok-master-data',oldD);if(oldS===null)appStorage.removeItem(K);else appStorage.setItem(K,oldS)}catch(_){}toast('Återskapningen misslyckades. Kontrollera webbläsarens lagringsutrymme.')}
  }).catch(()=>toast('Kunde inte läsa filen.'));};
-let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
-$('#inst').onclick=()=>{if(dp){dp.prompt();dp=null;$('#inst').hidden=true}};addEventListener('appinstalled',()=>$('#inst').hidden=true);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{show('menu');if(!appStorage.setItem('receptbok-storage-test','ok'))storageWarning();appStorage.removeItem('receptbok-storage-test')}catch(err){document.querySelector('#menu').classList.add('on');document.querySelector('#menu').innerHTML='<div class=card><h2>Kunde inte starta receptboken</h2><p>Öppna appen i Safari eller Chrome via en webbadress. Fel: '+String(err.message).replace(/</g,'&lt;')+'</p></div>';console.error(err)}
 </script>
